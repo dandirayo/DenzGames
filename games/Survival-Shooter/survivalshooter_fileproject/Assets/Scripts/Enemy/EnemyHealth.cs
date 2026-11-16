@@ -8,11 +8,15 @@ public class EnemyHealth : MonoBehaviour
     public int scoreValue = 10;
     public AudioClip deathClip;
 
+    [Header("Health Bar")]
+    public bool showHealthBar = true;
+    public float healthBarWidth = 1.1f;
 
     Animator anim;
     AudioSource enemyAudio;
     ParticleSystem hitParticles;
     CapsuleCollider capsuleCollider;
+    HealthBar3D healthBar;
     bool isDead;
     bool isSinking;
 
@@ -25,6 +29,19 @@ public class EnemyHealth : MonoBehaviour
         capsuleCollider = GetComponent <CapsuleCollider> ();
 
         currentHealth = startingHealth;
+
+        // Musuh harus ada di layer "Shootable" supaya bisa terkena tembakan player
+        int shootableLayer = LayerMask.NameToLayer ("Shootable");
+        if (shootableLayer >= 0)
+        {
+            gameObject.layer = shootableLayer;
+        }
+
+        if (showHealthBar)
+        {
+            Color barColor = new Color (0.9f, 0.15f, 0.15f, 1f);
+            healthBar = HealthBar3D.Create (transform, healthBarWidth, barColor, barColor);
+        }
     }
 
 
@@ -42,12 +59,19 @@ public class EnemyHealth : MonoBehaviour
         if (isDead)
             return;
 
-        enemyAudio.Play ();
+        if (enemyAudio != null && enemyAudio.clip != null)
+            enemyAudio.Play ();
 
         currentHealth -= amount;
 
-        hitParticles.transform.position = hitPoint;
-        hitParticles.Play();
+        if (healthBar != null)
+            healthBar.SetRatio ((float) currentHealth / startingHealth);
+
+        if (hitParticles != null)
+        {
+            hitParticles.transform.position = hitPoint;
+            hitParticles.Play();
+        }
 
         if (currentHealth <= 0)
         {
@@ -60,21 +84,42 @@ public class EnemyHealth : MonoBehaviour
     {
         isDead = true;
 
-        capsuleCollider.isTrigger = true;
+        if (capsuleCollider != null)
+            capsuleCollider.isTrigger = true;
 
-        anim.SetTrigger ("Dead");
+        if (healthBar != null)
+            healthBar.Hide ();
 
-        enemyAudio.clip = deathClip;
-        enemyAudio.Play ();
+        if (anim != null)
+            anim.SetTrigger ("Dead");
+
+        if (enemyAudio != null && deathClip != null)
+        {
+            enemyAudio.clip = deathClip;
+            enemyAudio.Play ();
+        }
+
+        ScoreManager.score += scoreValue;
+
+        // Cadangan kalau animasi tidak memanggil StartSinking lewat Animation Event
+        Invoke ("StartSinking", 2f);
     }
 
 
     public void StartSinking ()
     {
-        GetComponent<UnityEngine.AI.NavMeshAgent> ().enabled = false;
-        GetComponent<Rigidbody> ().isKinematic = true;
+        if (isSinking)
+            return;
+
+        UnityEngine.AI.NavMeshAgent nav = GetComponent<UnityEngine.AI.NavMeshAgent> ();
+        if (nav != null)
+            nav.enabled = false;
+
+        Rigidbody body = GetComponent<Rigidbody> ();
+        if (body != null)
+            body.isKinematic = true;
+
         isSinking = true;
-        //ScoreManager.score += scoreValue;
         Destroy (gameObject, 2f);
     }
 }

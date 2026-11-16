@@ -27,6 +27,16 @@ public class EnemyManager : MonoBehaviour
         int spawnPointIndex = Random.Range(0, spawnPoints.Length);
 
         //Memduplikasi enemy
-        Instantiate(enemy, spawnPoints[spawnPointIndex].position, spawnPoints[spawnPointIndex].rotation);
+        GameObject newEnemy = Instantiate(enemy, spawnPoints[spawnPointIndex].position, spawnPoints[spawnPointIndex].rotation);
+
+        //Pastikan setiap musuh punya darah dan bisa menyerang (prefab Zombunny hanya punya EnemyMovement)
+        if (newEnemy.GetComponent<EnemyHealth>() == null)
+        {
+            newEnemy.AddComponent<EnemyHealth>();
+        }
+        if (newEnemy.GetComponent<EnemyAttack>() == null)
+        {
+            newEnemy.AddComponent<EnemyAttack>();
+        }
     }
 }

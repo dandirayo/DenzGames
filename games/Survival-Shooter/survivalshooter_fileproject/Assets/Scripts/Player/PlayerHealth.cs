@@ -13,11 +13,19 @@ public class PlayerHealth : MonoBehaviour
     public float flashSpeed = 5f;
     public Color flashColour = new Color(1f, 0f, 0f, 0.1f);
 
+    [Header("Health Bar di atas karakter")]
+    public bool showHealthBar = true;
+    public float healthBarWidth = 1.4f;
+
+    [Header("Restart")]
+    public float restartDelay = 3f;
+
 
     Animator anim;
     AudioSource playerAudio;
     PlayerMovement playerMovement;
-    //PlayerShooting playerShooting;
+    PlayerShooting playerShooting;
+    HealthBar3D healthBar;
     bool isDead;
     bool damaged;
     void Awake()
@@ -26,14 +34,35 @@ public class PlayerHealth : MonoBehaviour
         anim = GetComponent<Animator>();
         playerAudio = GetComponent<AudioSource>();
         playerMovement = GetComponent<PlayerMovement>();
+        playerShooting = GetComponentInChildren<PlayerShooting>();
 
-        //playerShooting = GetComponentInChildren <PlayerShooting> ();
         currentHealth = startingHealth;
+
+        if (healthSlider != null)
+        {
+            healthSlider.maxValue = startingHealth;
+            healthSlider.value = currentHealth;
+        }
+
+        if (showHealthBar)
+        {
+            healthBar = HealthBar3D.Create(
+                transform,
+                healthBarWidth,
+                new Color(0.2f, 0.9f, 0.3f, 1f),   // hijau saat penuh
+                new Color(0.95f, 0.15f, 0.15f, 1f)); // merah saat hampir habis
+        }
     }
 
 
     void Update()
     {
+        if (damageImage == null)
+        {
+            damaged = false;
+            return;
+        }
+
         //Jika terkena damaage
         if (damaged)
         {
@@ -53,18 +82,26 @@ public class PlayerHealth : MonoBehaviour
     //fungsi untuk mendapatkan damage
     public void TakeDamage(int amount)
     {
+        if (isDead)
+            return;
+
         damaged = true;
 
         //mengurangi health
-        currentHealth -= amount;
+        currentHealth = Mathf.Max(0, currentHealth - amount);
 
         //Merubah tampilan dari health slider
-        healthSlider.value = currentHealth;
+        if (healthSlider != null)
+            healthSlider.value = currentHealth;
+
+        if (healthBar != null)
+            healthBar.SetRatio((float) currentHealth / startingHealth);
 
         //Memainkan suara ketika terkena damage
-        playerAudio.Play();
+        if (playerAudio != null)
+            playerAudio.Play();
 
-        //Memanggil method Death() jika darahnya kurang dari sama dengan 10 dan belu mati
+        //Memanggil method Death() jika darahnya kurang dari sama dengan 0 dan belum mati
         if (currentHealth <= 0 && !isDead)
         {
             Death();
@@ -76,25 +113,39 @@ public class PlayerHealth : MonoBehaviour
     {
         isDead = true;
 
-        //playerShooting.DisableEffects ();
+        if (playerShooting != null)
+        {
+            playerShooting.DisableEffects();
+            playerShooting.enabled = false;
+        }
+
+        if (healthBar != null)
+            healthBar.Hide();
 
         //mentrigger animasi Die
-        anim.SetTrigger("Die");
+        if (anim != null)
+            anim.SetTrigger("Die");
 
         //Memainkan suara ketika mati
-        playerAudio.clip = deathClip;
-        playerAudio.Play();
+        if (playerAudio != null)
+        {
+            if (deathClip != null)
+                playerAudio.clip = deathClip;
+            playerAudio.Play();
+        }
 
         //mematikan script player movement
-        playerMovement.enabled = false;
+        if (playerMovement != null)
+            playerMovement.enabled = false;
 
-        //playerShooting.enabled = false;
+        //main lagi otomatis setelah beberapa detik
+        Invoke("RestartLevel", restartDelay);
     }
 
 
     public void RestartLevel()
     {
-        //meload ulang scene dengan index 0 pada build setting
-        SceneManager.LoadScene(0);
+        //meload ulang scene yang sedang aktif (tidak bergantung pada Build Settings index 0)
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 }
