@@ -13,6 +13,8 @@ public class BallControl : MonoBehaviour
 
     void ResetBall()
     {
+        if (rigidBody2D == null) return;
+
         // Reset posisi menjadi (0,0)
         transform.position = Vector2.zero;
 
@@ -43,6 +45,10 @@ public class BallControl : MonoBehaviour
     //============================================================================
     void RestartGame()
     {
+        // Batalkan dorongan yang masih menunggu, supaya klik RESTART berulang
+        // atau gol beruntun tidak mendorong bola dua kali.
+        CancelInvoke("PushBall");
+
         // Kembalikan bola ke posisi semula
         ResetBall();
 
@@ -58,6 +64,15 @@ public class BallControl : MonoBehaviour
     void Start()
     {
         rigidBody2D = GetComponent<Rigidbody2D>();
+
+        // "BallAtCollision" (bola bayangan lintasan) memakai skrip ini tanpa Rigidbody2D
+        // sebagai penanda agar diabaikan Trajectory; jangan dijalankan sebagai bola asli.
+        if (rigidBody2D == null)
+        {
+            enabled = false;
+            return;
+        }
+
         trajectoryOrigin = transform.position;
         // Mulai game
         RestartGame();

@@ -27,6 +27,12 @@ public class GameManager : MonoBehaviour
         player2Rigidbody = player2.GetComponent<Rigidbody2D>();
         ballRigidbody = ball.GetComponent<Rigidbody2D>();
         ballCollider = ball.GetComponent<CircleCollider2D>();
+
+        // Lintasan dan debug window mulai dalam keadaan sama (mati)
+        if (trajectory != null)
+        {
+            trajectory.enabled = isDebugWindowShown;
+        }
     }
 
     //============================================================================
@@ -107,16 +113,20 @@ public class GameManager : MonoBehaviour
 
             // Kembalikan warna lama GUI
             GUI.backgroundColor = oldColor;
-            // Toggle nilai debug window ketika pemain mengeklik tombol ini.
-            if (GUI.Button(new Rect(Screen.width / 2 - 60, Screen.height - 73, 120, 53), "TOGGLE\nDEBUG INFO"))
-            {
-                isDebugWindowShown = !isDebugWindowShown;
-            }
-
-            trajectory.enabled = !trajectory.enabled;
-
         }
-       
+
+        // Tombol toggle harus selalu tampil (di luar blok debug), kalau tidak debug window
+        // tidak pernah bisa dibuka. Lintasan ikut dinyalakan/dimatikan hanya saat tombol diklik,
+        // bukan setiap OnGUI dipanggil (itu membuatnya berkedip).
+        if (GUI.Button(new Rect(Screen.width / 2 - 60, Screen.height - 73, 120, 53), "TOGGLE\nDEBUG INFO"))
+        {
+            isDebugWindowShown = !isDebugWindowShown;
+
+            if (trajectory != null)
+            {
+                trajectory.enabled = isDebugWindowShown;
+            }
+        }
     }
 
     // Apakah debug window ditampilkan?

@@ -12,6 +12,16 @@ public class SideWall : MonoBehaviour
     private GameManager gameManager;
 
     //============================================================================
+    void Start()
+    {
+        // Referensi ini kosong di scene, jadi cari otomatis
+        if (gameManager == null)
+        {
+            gameManager = FindObjectOfType<GameManager>();
+        }
+    }
+
+    //============================================================================
     // Akan dipanggil ketika objek lain ber-collider (bola) bersentuhan dengan dinding.
     void OnTriggerEnter2D(Collider2D anotherCollider)
     {
@@ -21,13 +31,16 @@ public class SideWall : MonoBehaviour
             // Tambahkan skor ke pemain
             player.IncrementScore();
 
+            // Skor maksimal diambil dari GameManager (bukan angka tetap)
+            int maxScore = gameManager != null ? gameManager.maxScore : 5;
+
             // Jika skor pemain belum mencapai skor maksimal...
-            if (player.Score < 5 ) //gameManager.maxScore
+            if (player.Score < maxScore)
             {
                 // ...restart game setelah bola mengenai dinding.
                 anotherCollider.gameObject.SendMessage("RestartGame", 2.0f, SendMessageOptions.RequireReceiver);
             }
         }
     }
-   
+
 }
