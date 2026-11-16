@@ -16,9 +16,14 @@ public class SlingShooter : MonoBehaviour
     [SerializeField]
     private float _throwSpeed = 30f;
 
+    // Tarikan lebih pendek dari ini dianggap klik biasa, burung tidak ditembakkan
+    [SerializeField]
+    private float _minPullDistance = 0.1f;
+
     void Start()
     {
         _startPos = transform.position;
+        Trajectory.enabled = false;
     }
 
 
@@ -35,30 +40,43 @@ public class SlingShooter : MonoBehaviour
         Vector2 p = Camera.main.ScreenToWorldPoint(Input.mousePosition);
         //Hitung supaya 'karet' ketapel berada dalam radius yang ditentukan
         Vector2 dir = p - _startPos;
-        if (dir.sqrMagnitude > _radius)
+        // Bandingkan panjang (bukan kuadrat panjang) dengan radius
+        if (dir.magnitude > _radius)
             dir = dir.normalized * _radius;
         transform.position = _startPos + dir;
+
+        // Tampilkan prediksi lintasan selama ketapel ditarik
+        if (_bird != null)
+        {
+            Trajectory.enabled = true;
+            DisplayTrajectory(dir.magnitude);
+        }
     }
     void OnMouseUp()
     {
-        Collider.enabled = false;
+        // Prediksi lintasan hanya tampil saat menarik
+        Trajectory.enabled = false;
+
+        if (_bird == null)
+        {
+            return;
+        }
+
         Vector2 velocity = _startPos - (Vector2)transform.position;
         float distance = Vector2.Distance(_startPos, transform.position);
 
+        // Hanya klik / tarikan terlalu pendek: kembalikan ketapel, jangan buang burung
+        if (distance < _minPullDistance)
+        {
+            gameObject.transform.position = _startPos;
+            return;
+        }
 
-
+        Collider.enabled = false;
         _bird.Shoot(velocity, distance, _throwSpeed);
 
         //Kembalikan ketapel ke posisi awal
         gameObject.transform.position = _startPos;
-        Trajectory.enabled = false;
-
-        if (!Trajectory.enabled)
-        {
-            Trajectory.enabled = true;
-        }
-
-        DisplayTrajectory(distance);
     }
 
     void DisplayTrajectory(float distance)

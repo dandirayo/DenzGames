@@ -23,6 +23,14 @@ public class Bird : MonoBehaviour
 
     void Start()
     {
+        // Di scene, objek Border1-4 ikut memakai skrip ini tanpa Rigidbody2D.
+        // Tanpa pengecekan ini FixedUpdate melempar NullReferenceException tiap frame.
+        if (RigidBody == null || Collider == null)
+        {
+            enabled = false;
+            return;
+        }
+
         RigidBody.bodyType = RigidbodyType2D.Kinematic;
         Collider.enabled = false;
         _state = BirdState.Idle;
