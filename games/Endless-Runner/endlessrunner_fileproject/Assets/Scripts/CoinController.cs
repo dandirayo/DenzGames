@@ -21,10 +21,11 @@ public class CoinController : MonoBehaviour
     {
         if (!other.CompareTag(playerTag)) return;
 
-        ScoreController scoreController = other.GetComponent<CharacterMoveController>()?.score;
-        if (scoreController != null)
+        // Sengaja tanpa "?." karena tidak aman untuk objek Unity (null palsu di Editor)
+        CharacterMoveController character = other.GetComponent<CharacterMoveController>();
+        if (character != null && character.score != null)
         {
-            scoreController.AddBonusScore(bonusScore);
+            character.score.AddBonusScore(bonusScore);
         }
 
         if (pickupSound != null)
@@ -36,9 +37,8 @@ public class CoinController : MonoBehaviour
             Instantiate(pickupVfx, transform.position, Quaternion.identity);
         }
 
-        // Catatan: kalau koin ini juga dipakai lewat object pooling milik
-        // TerrainGeneratorController, ganti baris di bawah jadi SetActive(false)
-        // alih-alih Destroy, supaya konsisten dengan sistem pool yang sudah ada.
+        // Koin dinonaktifkan (bukan Destroy) karena terrain-nya di-pool.
+        // TerrainTemplateController mengaktifkan lagi koin ini saat terrain dipakai ulang.
         gameObject.SetActive(false);
     }
 }

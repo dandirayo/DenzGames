@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 public class CharacterMoveController : MonoBehaviour
 {
@@ -87,7 +88,9 @@ public class CharacterMoveController : MonoBehaviour
         }
 
         // input jump: mouse klik ATAU keyboard (Space) ATAU tap layar (mobile)
-        bool jumpPressed = Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.Space);
+        // Klik mouse di atas elemen UI (tombol pause, mute, dll) tidak dihitung sebagai lompat
+        bool pointerOverUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+        bool jumpPressed = (Input.GetMouseButtonDown(0) && !pointerOverUI) || Input.GetKeyDown(KeyCode.Space);
 
         if (jumpPressed)
         {
@@ -213,7 +216,9 @@ public class CharacterMoveController : MonoBehaviour
 
         if(isJumping)
         {
-
+            // Buang kecepatan jatuh dulu supaya lompatan di udara (double jump)
+            // sama kuatnya dengan lompatan dari tanah.
+            if (velocityVector.y < 0f) velocityVector.y = 0f;
             velocityVector.y += jumpAccel;
             isJumping = false;
 
