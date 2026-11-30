@@ -17,6 +17,12 @@ public class PlayerShooting : MonoBehaviour
     void Awake()
     {
         shootableMask = LayerMask.GetMask("Shootable");
+        if (shootableMask == 0)
+        {
+            // Layer "Shootable" belum ada -> tembak apa saja yang punya collider
+            shootableMask = Physics.DefaultRaycastLayers;
+        }
+
         gunParticles = GetComponent<ParticleSystem>();
         gunAudio = GetComponent<AudioSource>();
         gunLight = GetComponent<Light>();

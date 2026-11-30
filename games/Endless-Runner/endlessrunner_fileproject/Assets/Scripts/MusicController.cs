@@ -13,10 +13,26 @@ public class MusicController : MonoBehaviour
     [Tooltip("Opsional: tombol UI untuk toggle mute, teksnya otomatis di-update.")]
     public Text muteButtonLabel;
 
+    [Tooltip("Centang agar musik lanjut dari Main Menu ke Gameplay tanpa putus. Duplikat otomatis dihapus.")]
+    public bool persistAcrossScenes = false;
+
+    private static MusicController instance;
+
     private AudioSource audioSource;
 
     private void Awake()
     {
+        if (persistAcrossScenes)
+        {
+            if (instance != null && instance != this)
+            {
+                Destroy(gameObject); // sudah ada pemutar musik dari scene sebelumnya
+                return;
+            }
+            instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
+
         audioSource = GetComponent<AudioSource>();
         audioSource.clip = backgroundMusic;
         audioSource.loop = true;

@@ -38,9 +38,8 @@ public class CoinController : MonoBehaviour
             Instantiate(pickupVfx, transform.position, Quaternion.identity);
         }
 
-        // Catatan: kalau koin ini juga dipakai lewat object pooling milik
-        // TerrainGeneratorController, ganti baris di bawah jadi SetActive(false)
-        // alih-alih Destroy, supaya konsisten dengan sistem pool yang sudah ada.
+        // Koin dinonaktifkan (bukan Destroy) karena terrain-nya di-pool.
+        // TerrainTemplateController mengaktifkan lagi koin ini saat terrain dipakai ulang.
         gameObject.SetActive(false);
     }
 }

@@ -23,6 +23,13 @@ public class Enemy : MonoBehaviour
         OnEnemyDestroyed = delegate { };
     }
 
+    // Dipanggil Destroyer saat musuh jatuh keluar layar: tetap dihitung sebagai
+    // musuh yang kalah, kalau tidak game tidak bisa dimenangkan.
+    public void MarkDefeated()
+    {
+        _isHit = true;
+    }
+
     void OnDestroy()
     {
         if (_isHit)

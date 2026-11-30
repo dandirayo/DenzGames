@@ -219,7 +219,9 @@ public class CharacterMoveController : MonoBehaviour
 
         if(isJumping)
         {
-
+            // Buang kecepatan jatuh dulu supaya lompatan di udara (double jump)
+            // sama kuatnya dengan lompatan dari tanah.
+            if (velocityVector.y < 0f) velocityVector.y = 0f;
             velocityVector.y += jumpAccel;
             isJumping = false;
 

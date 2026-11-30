@@ -37,6 +37,14 @@ public class EnemyAttack : MonoBehaviour
 
     void Update()
     {
+        if (playerHealth == null) return;
+
+        // EnemyHealth bisa ditambahkan setelah Awake (lihat EnemyManager)
+        if (enemyHealth == null)
+        {
+            enemyHealth = GetComponent<EnemyHealth>();
+        }
+
         timer += Time.deltaTime;
         if (player == null || playerHealth == null)
             return;

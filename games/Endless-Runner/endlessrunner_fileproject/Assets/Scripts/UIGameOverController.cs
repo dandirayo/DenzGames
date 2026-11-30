@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 
 public class UIGameOverController : MonoBehaviour
@@ -23,7 +24,10 @@ public class UIGameOverController : MonoBehaviour
     {
         if (Time.unscaledTime - shownAt < inputDelay) return;
 
-        if (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.Space))
+        // Klik di atas tombol UI (mis. "Main Menu") ditangani tombolnya, bukan restart
+        bool pointerOverUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+
+        if ((Input.GetMouseButtonDown(0) && !pointerOverUI) || Input.GetKeyDown(KeyCode.Space))
         {
             Restart();
         }

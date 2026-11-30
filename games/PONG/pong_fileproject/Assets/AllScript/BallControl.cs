@@ -24,6 +24,15 @@ public class BallControl : MonoBehaviour
     private void Awake()
     {
         rigidBody2D = GetComponent<Rigidbody2D>();
+
+        // "BallAtCollision" (bola bayangan lintasan) memakai skrip ini tanpa Rigidbody2D
+        // sebagai penanda agar diabaikan Trajectory; jangan dijalankan sebagai bola asli.
+        if (rigidBody2D == null)
+        {
+            enabled = false;
+            return;
+        }
+
         trajectoryOrigin = transform.position;
         currentSpeed = baseSpeed;
     }
