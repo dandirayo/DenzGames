@@ -1,120 +1,205 @@
-﻿using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-
 
 public class PlayerControl : MonoBehaviour
 {
-    // TOMBOL untuk menggerakkan ke atas!
     public KeyCode upButton = KeyCode.W;
-    // TOMBOL untuk menggerakkan ke bawah!
     public KeyCode downButton = KeyCode.S;
+    public float speed = 10f;
+    public float yBoundary = 9f;
 
-    // Kecepatan gerak.
-    public float speed = 10.0f;
-
-    // Batas atas dan bawah game scene (Batas bawah menggunakan minus (-))
-    public float yBoundary = 9.0f;
-
-    // Rigidbody 2D raket ini
     private Rigidbody2D rigidBody2D;
-
-    // Skor pemain
+    private GameManager gameManager;
+    private BallControl ball;
+    private PongAiDifficulty aiDifficulty;
+    private bool computerControlled;
     private int score;
+    private float aiThinkTimer;
+    private float aiTargetY;
+    private ContactPoint2D lastContactPoint;
+    private string gamepadAxis;
 
-    //============================================================================
-    void Start(){
+    private void Awake()
+    {
         rigidBody2D = GetComponent<Rigidbody2D>();
     }
-    //============================================================================
-    // Update is called once per frame
-    void Update()
+
+    public void Initialize(GameManager manager, BallControl matchBall)
     {
-        // Dapatkan kecepatan raket sekarang.
-        Vector2 velocity = rigidBody2D.velocity;
-
-        // Jika pemain menekan tombol ke atas, beri kecepatan positif ke komponen y (ke atas).
-        if (Input.GetKey(upButton))
+        gameManager = manager;
+        ball = matchBall;
+        gamepadAxis = manager.player1 == this ? "P1GamepadVertical" : "P2GamepadVertical";
+        if (rigidBody2D == null)
         {
-            velocity.y = speed;
+            rigidBody2D = GetComponent<Rigidbody2D>();
+        }
+    }
+
+    public void ConfigureAsComputer(bool enabled, PongAiDifficulty difficulty)
+    {
+        computerControlled = enabled;
+        aiDifficulty = difficulty;
+        aiThinkTimer = 0f;
+        aiTargetY = 0f;
+    }
+
+    private void Update()
+    {
+        if (rigidBody2D == null)
+        {
+            return;
         }
 
-        // Jika pemain menekan tombol ke bawah, beri kecepatan negatif ke komponen y (ke bawah).
-        else if (Input.GetKey(downButton))
+        if (gameManager == null || gameManager.MatchState != PongMatchState.Playing)
         {
-            velocity.y = -speed;
+            StopMoving();
+            return;
         }
 
-        // Jika pemain tidak menekan tombol apa-apa, kecepatannya nol.
+        if (computerControlled)
+        {
+            UpdateComputerMovement();
+        }
         else
         {
-            velocity.y = 0.0f;
+            UpdateHumanMovement();
         }
 
-        // Masukkan kembali kecepatannya ke rigidBody2D.
-        rigidBody2D.velocity = velocity;
+        ClampPosition();
+    }
 
-        // Dapatkan posisi raket sekarang.
-        Vector3 position = transform.position;
-
-        // Jika posisi raket melewati batas atas (yBoundary), kembalikan ke batas atas tersebut.
-        if (position.y > yBoundary)
+    private void UpdateHumanMovement()
+    {
+        var vertical = 0f;
+        if (Input.GetKey(upButton))
         {
-            position.y = yBoundary;
+            vertical = 1f;
         }
-
-        // Jika posisi raket melewati batas bawah (-yBoundary), kembalikan ke batas atas tersebut.
-        else if (position.y < -yBoundary)
+        else if (Input.GetKey(downButton))
         {
-            position.y = -yBoundary;
+            vertical = -1f;
         }
 
-        // Masukkan kembali posisinya ke transform.
+        if (!string.IsNullOrEmpty(gamepadAxis))
+        {
+            float gamepad = Input.GetAxisRaw(gamepadAxis);
+            if (Mathf.Abs(gamepad) > Mathf.Abs(vertical)) vertical = gamepad;
+        }
+
+        rigidBody2D.velocity = new Vector2(0f, vertical * speed);
+    }
+
+    private void UpdateComputerMovement()
+    {
+        float speedMultiplier;
+        float reactionDelay;
+        float predictionError;
+        switch (aiDifficulty)
+        {
+            case PongAiDifficulty.Easy:
+                speedMultiplier = 0.62f;
+                reactionDelay = 0.28f;
+                predictionError = 1.65f;
+                break;
+            case PongAiDifficulty.Hard:
+                speedMultiplier = 1.05f;
+                reactionDelay = 0.065f;
+                predictionError = 0.22f;
+                break;
+            default:
+                speedMultiplier = 0.82f;
+                reactionDelay = 0.14f;
+                predictionError = 0.72f;
+                break;
+        }
+
+        aiThinkTimer -= Time.deltaTime;
+        if (aiThinkTimer <= 0f)
+        {
+            aiThinkTimer = reactionDelay;
+            aiTargetY = CalculateAiTarget(predictionError);
+        }
+
+        // The original paddles use kinematic Rigidbody2D components. Moving the
+        // transform directly is reliable on that setup, while setting velocity
+        // can be ignored on some older Unity 2018 player configurations.
+        rigidBody2D.velocity = Vector2.zero;
+        var position = transform.position;
+        position.y = Mathf.MoveTowards(
+            position.y,
+            aiTargetY,
+            speed * speedMultiplier * Time.deltaTime);
+        position.y = Mathf.Clamp(position.y, -yBoundary, yBoundary);
         transform.position = position;
     }
 
-    //============================================================================
-    // Menaikkan skor sebanyak 1 poin
+    private float CalculateAiTarget(float predictionError)
+    {
+        if (ball == null)
+        {
+            return 0f;
+        }
+
+        var velocity = ball.Velocity;
+        var movingTowardPaddle = velocity.x * Mathf.Sign(transform.position.x) > 0.01f;
+        if (!movingTowardPaddle || Mathf.Abs(velocity.x) < 0.01f)
+        {
+            return 0f;
+        }
+
+        var timeToPaddle = Mathf.Abs((transform.position.x - ball.transform.position.x) / velocity.x);
+        var rawTarget = ball.transform.position.y + velocity.y * timeToPaddle;
+        var reflectedTarget = Mathf.PingPong(rawTarget + yBoundary, yBoundary * 2f) - yBoundary;
+        return Mathf.Clamp(reflectedTarget + Random.Range(-predictionError, predictionError), -yBoundary, yBoundary);
+    }
+
+    private void ClampPosition()
+    {
+        var position = transform.position;
+        position.y = Mathf.Clamp(position.y, -yBoundary, yBoundary);
+        transform.position = position;
+    }
+
+    public void ResetPosition()
+    {
+        var position = transform.position;
+        position.y = 0f;
+        transform.position = position;
+        StopMoving();
+    }
+
+    public void StopMoving()
+    {
+        if (rigidBody2D != null)
+        {
+            rigidBody2D.velocity = Vector2.zero;
+        }
+    }
+
     public void IncrementScore()
     {
         score++;
     }
 
-    // Mengembalikan skor menjadi 0
     public void ResetScore()
     {
         score = 0;
     }
 
-    //============================================================================
-    // Mendapatkan nilai skor
     public int Score
     {
         get { return score; }
     }
 
-    //============================================================================
-    // Titik tumbukan terakhir dengan bola, untuk menampilkan variabel-variabel fisika terkait tumbukan tersebut
-    private ContactPoint2D lastContactPoint;
-
-    //============================================================================
-    // Untuk mengakses informasi titik kontak dari kelas lain
     public ContactPoint2D LastContactPoint
     {
-
         get { return lastContactPoint; }
     }
 
-    // Ketika terjadi tumbukan dengan bola, rekam titik kontaknya.
-    void OnCollisionEnter2D(Collision2D collision)
+    private void OnCollisionEnter2D(Collision2D collision)
     {
-        if (collision.gameObject.name.Equals("Ball"))
+        if (collision.gameObject.GetComponent<BallControl>() != null && collision.contactCount > 0)
         {
             lastContactPoint = collision.GetContact(0);
         }
     }
 }
-
-
-
-

@@ -1,7 +1,6 @@
-﻿using UnityEngine;
-using UnityEngine.UI;
-using System.Collections;
+using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class PlayerHealth : MonoBehaviour
 {
@@ -13,88 +12,98 @@ public class PlayerHealth : MonoBehaviour
     public float flashSpeed = 5f;
     public Color flashColour = new Color(1f, 0f, 0f, 0.1f);
 
-
     Animator anim;
     AudioSource playerAudio;
     PlayerMovement playerMovement;
-    //PlayerShooting playerShooting;
+    PlayerShooting playerShooting;
     bool isDead;
     bool damaged;
+
+    public bool IsDead { get { return isDead; } }
+
     void Awake()
     {
-        //Mendapatkan refernce komponen
         anim = GetComponent<Animator>();
         playerAudio = GetComponent<AudioSource>();
         playerMovement = GetComponent<PlayerMovement>();
+        playerShooting = GetComponentInChildren<PlayerShooting>();
 
-        //playerShooting = GetComponentInChildren <PlayerShooting> ();
+        if (playerShooting == null)
+        {
+            Transform gunBarrel = FindChild(transform, "GunBarrelEnd");
+            if (gunBarrel != null)
+                playerShooting = gunBarrel.gameObject.AddComponent<PlayerShooting>();
+        }
+
         currentHealth = startingHealth;
+        if (healthSlider != null)
+        {
+            healthSlider.maxValue = startingHealth;
+            healthSlider.value = currentHealth;
+        }
     }
-
 
     void Update()
     {
-        //Jika terkena damaage
-        if (damaged)
+        if (damageImage != null)
         {
-            //Merubah warna gambar menjadi value dari flashColour
-            damageImage.color = flashColour;
+            damageImage.color = damaged
+                ? flashColour
+                : Color.Lerp(damageImage.color, Color.clear, flashSpeed * Time.deltaTime);
         }
-        else
-        {
-            //Fade out damage image
-            damageImage.color = Color.Lerp(damageImage.color, Color.clear, flashSpeed * Time.deltaTime);
-        }
-
-        //Set damage to false
         damaged = false;
     }
 
-    //fungsi untuk mendapatkan damage
     public void TakeDamage(int amount)
     {
+        if (isDead)
+            return;
+
         damaged = true;
-
-        //mengurangi health
-        currentHealth -= amount;
-
-        //Merubah tampilan dari health slider
-        healthSlider.value = currentHealth;
-
-        //Memainkan suara ketika terkena damage
-        playerAudio.Play();
-
-        //Memanggil method Death() jika darahnya kurang dari sama dengan 10 dan belu mati
-        if (currentHealth <= 0 && !isDead)
-        {
+        currentHealth = Mathf.Max(0, currentHealth - amount);
+        if (healthSlider != null)
+            healthSlider.value = currentHealth;
+        if (playerAudio != null)
+            playerAudio.Play();
+        if (currentHealth <= 0)
             Death();
-        }
     }
-
 
     void Death()
     {
         isDead = true;
 
-        //playerShooting.DisableEffects ();
-
-        //mentrigger animasi Die
-        anim.SetTrigger("Die");
-
-        //Memainkan suara ketika mati
-        playerAudio.clip = deathClip;
-        playerAudio.Play();
-
-        //mematikan script player movement
-        playerMovement.enabled = false;
-
-        //playerShooting.enabled = false;
+        if (playerShooting != null)
+        {
+            playerShooting.DisableEffects();
+            playerShooting.enabled = false;
+        }
+        if (anim != null)
+            anim.SetTrigger("Die");
+        if (playerAudio != null)
+        {
+            playerAudio.clip = deathClip;
+            playerAudio.Play();
+        }
+        if (playerMovement != null)
+            playerMovement.enabled = false;
     }
-
 
     public void RestartLevel()
     {
-        //meload ulang scene dengan index 0 pada build setting
-        SceneManager.LoadScene(0);
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
+
+    static Transform FindChild(Transform parent, string childName)
+    {
+        foreach (Transform child in parent)
+        {
+            if (child.name == childName)
+                return child;
+            Transform result = FindChild(child, childName);
+            if (result != null)
+                return result;
+        }
+        return null;
     }
 }

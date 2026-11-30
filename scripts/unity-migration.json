@@ -1,0 +1,63 @@
+{
+  "targetVersion": "2022.3.74f1",
+  "targetRevision": "f81e190e19ca",
+  "stages": [
+    {
+      "id": "2018.4",
+      "parameter": "Unity2018LtsPath",
+      "expectedVersionPrefix": "2018.4."
+    },
+    {
+      "id": "2019.4",
+      "parameter": "Unity2019LtsPath",
+      "expectedVersionPrefix": "2019.4."
+    },
+    {
+      "id": "2020.3",
+      "parameter": "Unity2020LtsPath",
+      "expectedVersionPrefix": "2020.3."
+    },
+    {
+      "id": "2021.3",
+      "parameter": "Unity2021LtsPath",
+      "expectedVersionPrefix": "2021.3."
+    },
+    {
+      "id": "2022.3.74f1",
+      "parameter": "Unity2022LtsPath",
+      "expectedVersionPrefix": "2022.3.74f1"
+    }
+  ],
+  "projects": [
+    {
+      "id": "tower-defense",
+      "path": "games/Tower-Defense/towerdefense_fileproject",
+      "startStage": "2018.4",
+      "buildOutput": "artifacts/unity-builds/tower-defense/towerdefense_fileproject.exe"
+    },
+    {
+      "id": "pong",
+      "path": "games/PONG/pong_fileproject",
+      "startStage": "2018.4",
+      "buildOutput": "artifacts/unity-builds/pong/pong_fileproject.exe"
+    },
+    {
+      "id": "endless-runner",
+      "path": "games/Endless-Runner/endlessrunner_fileproject",
+      "startStage": "2020.3",
+      "buildOutput": "artifacts/unity-builds/endless-runner/endlessrunner_fileproject.exe"
+    },
+    {
+      "id": "angry-birds-game",
+      "path": "games/AngryBirdsGame/angrybirds_fileproject",
+      "startStage": "2018.4",
+      "buildOutput": "artifacts/unity-builds/angry-birds-game/angrybirds_fileproject.exe"
+    },
+    {
+      "id": "survival-shooter",
+      "path": "games/Survival-Shooter/survivalshooter_fileproject",
+      "startStage": "2018.4",
+      "buildOutput": "artifacts/unity-builds/survival-shooter/survivalshooter_fileproject.exe"
+    }
+  ]
+}

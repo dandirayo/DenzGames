@@ -8,7 +8,7 @@ public class GameOverManager : MonoBehaviour
 
 
     Animator anim;                          
-    float restartTimer;                    
+    bool reported;
 
 
     void Awake()
@@ -23,11 +23,10 @@ public class GameOverManager : MonoBehaviour
         {
             anim.SetTrigger("GameOver");
 
-            restartTimer += Time.deltaTime;
-
-            if (restartTimer >= restartDelay)
+            if (!reported)
             {
-                SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+                reported = true;
+                if (SurvivalSession.Instance != null) SurvivalSession.Instance.PlayerDied();
             }
         }
     }

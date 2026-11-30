@@ -1,5 +1,7 @@
 # Panduan Setup Fitur Baru (Unity Editor)
 
+> Pembaruan terbaru menggantikan setup Main Menu dan Pause Menu manual di bawah dengan `RunnerRuntimeUI`. Menu, tiga rute, progression, pause, result, settings, dan gamepad sekarang dibuat otomatis saat scene `EndlessRunnerTheGame` dijalankan. Langkah lama dipertahankan hanya sebagai catatan riwayat dan tidak perlu dilakukan lagi.
+
 File `endlessrunner_fileproject.zip` berisi project yang sudah di-update:
 efisiensi kode (sudah otomatis jalan, tidak perlu setup apa-apa) + 6 script baru untuk fitur
 yang perlu di-wiring manual di Unity Editor (scene/prefab/UI tidak aman diedit lewat teks,

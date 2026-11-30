@@ -21,10 +21,12 @@ public class CoinController : MonoBehaviour
     {
         if (!other.CompareTag(playerTag)) return;
 
-        ScoreController scoreController = other.GetComponent<CharacterMoveController>()?.score;
+        CharacterMoveController character = other.GetComponent<CharacterMoveController>();
+        ScoreController scoreController = character != null ? character.score : null;
         if (scoreController != null)
         {
             scoreController.AddBonusScore(bonusScore);
+            RunnerProgress.AddCoin();
         }
 
         if (pickupSound != null)

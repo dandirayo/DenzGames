@@ -1,0 +1,30 @@
+# Upgrade Interaktif DenzGames
+
+Dokumen ini merangkum fitur source yang ditambahkan sebelum pengujian Unity 2022.3.74f1. UI utama dibuat saat runtime sehingga tidak membutuhkan penyuntingan scene manual.
+
+## Fitur bersama
+
+- Menu utama, pemilihan level/mode, pause, hasil permainan, dan progression lokal.
+- Pengaturan volume, brightness, kualitas, fullscreen, resolusi, dan target FPS sesuai dukungan tiap game.
+- Navigasi menu melalui mouse, keyboard, atau gamepad Legacy Input Manager.
+- Tombol membuka semua konten dan reset progression lokal.
+- Background menu original disimpan di `Assets/Resources/DenzGamesUI/` pada setiap project.
+
+## Konten per game
+
+- **Angry Birds Game:** lima tantangan, skor dan bintang, unlock berurutan, kemampuan burung kuning yang sudah berfungsi, restart dan level berikutnya.
+- **Endless Runner:** Jalur Santai, Kota Padat, dan Kejar Malam; rekor per rute, total koin, progression berbasis skor, gamepad, pause, dan result screen.
+- **Survival Shooter:** Latihan 3 wave, Bertahan 10 wave, Serbuan 20 wave, dan Tanpa Akhir; scaling musuh, skor, best wave, serta right-stick aim dan gamepad shooting.
+- **PONG:** challenge ladder AI, unlock Easy/Normal/Hard, dua gamepad, kosmetik, statistik, resolution, dan target FPS.
+- **Tower Defense:** campaign berbahasa Indonesia, difficulty Santai/Normal/Sulit, wave preview, unlock/reset campaign, pengaturan display, dan endless mode.
+
+## Pengujian pengguna
+
+1. Buka satu project pada Unity 2022.3.74f1 dan tunggu import serta API updater selesai.
+2. Pastikan Console tidak memiliki compile error atau missing script.
+3. Jalankan scene aktif dan uji menu, settings, gameplay, pause, hasil, restart, serta kembali ke menu.
+4. Tutup dan buka kembali game untuk memastikan settings dan progression tersimpan.
+5. Uji mouse/keyboard pada semua game. Uji gamepad gameplay pada PONG, Endless Runner, dan Survival Shooter.
+6. Setelah satu game lolos, buat build Windows x64 baru ke `artifacts/unity-builds/`. Jangan menimpa standalone lama sebelum build baru diverifikasi.
+
+Standalone yang sudah ada belum memuat perubahan ini. Source telah diperiksa secara statis, tetapi perilaku runtime tetap harus dikonfirmasi melalui Unity Editor oleh pengguna.

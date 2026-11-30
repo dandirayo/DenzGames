@@ -8,6 +8,20 @@ public class Enemy : MonoBehaviour
     public UnityAction<GameObject> OnEnemyDestroyed = delegate { };
 
     private bool _isHit = false;
+    private float _baseHealth;
+
+    void Awake()
+    {
+        _baseHealth = Health;
+    }
+
+    public void ResetForLevel(float healthMultiplier, float baseHealth = -1f)
+    {
+        if (baseHealth > 0f) _baseHealth = baseHealth;
+        _isHit = false;
+        Health = Mathf.Max(1f, _baseHealth * Mathf.Max(0.25f, healthMultiplier));
+        OnEnemyDestroyed = delegate { };
+    }
 
     void OnDestroy()
     {

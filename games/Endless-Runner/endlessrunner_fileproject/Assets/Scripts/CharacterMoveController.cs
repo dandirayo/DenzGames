@@ -1,9 +1,11 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using System;
 
 public class CharacterMoveController : MonoBehaviour
 {
+    public event Action<int> GameEnded = delegate { };
     [Header("Movement")]
     public float moveAccel;
     public float maxSpeed;
@@ -66,6 +68,12 @@ public class CharacterMoveController : MonoBehaviour
         jumpsRemaining = extraJumps;
         baseMaxSpeedCache = maxSpeed;
         currentMaxSpeed = maxSpeed;
+        int route = RunnerProgress.SelectedRoute;
+        maxSpeed *= RunnerProgress.SpeedMultipliers[route];
+        moveAccel *= RunnerProgress.DifficultyMultipliers[route];
+        speedIncreasePerStep *= RunnerProgress.DifficultyMultipliers[route];
+        baseMaxSpeedCache = maxSpeed;
+        currentMaxSpeed = maxSpeed;
     }
 
 
@@ -75,9 +83,7 @@ public class CharacterMoveController : MonoBehaviour
         // input lompat diabaikan selagi pause supaya tidak "tertelan"
         if (GameManager.IsPaused) return;
 
-        horizontalInput = 0f;
-        if (Input.GetKey(KeyCode.RightArrow)) horizontalInput += 1f;
-        if (Input.GetKey(KeyCode.LeftArrow)) horizontalInput -= 1f;
+        horizontalInput = Input.GetAxisRaw("Horizontal");
 
         if (flipCharacterWithDirection && horizontalInput != 0f)
         {
@@ -87,7 +93,7 @@ public class CharacterMoveController : MonoBehaviour
         }
 
         // input jump: mouse klik ATAU keyboard (Space) ATAU tap layar (mobile)
-        bool jumpPressed = Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.Space);
+        bool jumpPressed = Input.GetMouseButtonDown(0) || Input.GetButtonDown("Jump");
 
         if (jumpPressed)
         {
@@ -248,10 +254,13 @@ public class CharacterMoveController : MonoBehaviour
         gameCamera.enabled = false;
 
         //show
-        gameOverScreen.SetActive(true);
+        if (gameOverScreen != null) gameOverScreen.SetActive(false);
 
         //disable
         this.enabled = false;
+        int finalScore = Mathf.FloorToInt(score.GetCurrentScore());
+        RunnerProgress.FinishRun(RunnerProgress.SelectedRoute, finalScore);
+        GameEnded(finalScore);
     }
 
     private void OnDrawGizmos()

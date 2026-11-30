@@ -23,9 +23,23 @@ public class Bird : MonoBehaviour
 
     void Start()
     {
-        RigidBody.bodyType = RigidbodyType2D.Kinematic;
-        Collider.enabled = false;
+        ResetForLevel();
+    }
+
+    public void ResetForLevel()
+    {
+        StopAllCoroutines();
+        _flagDestroy = false;
         _state = BirdState.Idle;
+        if (RigidBody != null)
+        {
+            RigidBody.velocity = Vector2.zero;
+            RigidBody.angularVelocity = 0f;
+            RigidBody.bodyType = RigidbodyType2D.Kinematic;
+        }
+        if (Collider != null) Collider.enabled = false;
+        OnBirdDestroyed = delegate { };
+        OnBirdShot = delegate { };
     }
 
     void FixedUpdate()

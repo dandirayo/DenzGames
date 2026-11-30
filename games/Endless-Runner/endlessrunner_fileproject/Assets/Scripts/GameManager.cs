@@ -40,6 +40,12 @@ public class GameManager : MonoBehaviour
         if (pausePanel != null) pausePanel.SetActive(false);
     }
 
+    public static void SetPaused(bool paused)
+    {
+        IsPaused = paused;
+        Time.timeScale = paused ? 0f : 1f;
+    }
+
     private void OnDestroy()
     {
         // jaga-jaga supaya timeScale tidak "nyangkut" 0 saat pindah scene

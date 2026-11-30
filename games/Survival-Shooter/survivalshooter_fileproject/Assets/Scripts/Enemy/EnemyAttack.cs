@@ -1,80 +1,58 @@
-﻿using UnityEngine;
-using System.Collections;
+using UnityEngine;
 
 public class EnemyAttack : MonoBehaviour
 {
     public float timeBetweenAttacks = 0.5f;
     public int attackDamage = 10;
+    public float attackRange = 1.6f;
 
     Animator anim;
     GameObject player;
     PlayerHealth playerHealth;
-    //EnemyHealth enemyHealth;
+    EnemyHealth enemyHealth;
     bool playerInRange;
     float timer;
 
-
     void Awake()
     {
-        //Mencari game object dengan tag "Player"
         player = GameObject.FindGameObjectWithTag("Player");
-
-        //mendapatkan komponen player health
-        playerHealth = player.GetComponent<PlayerHealth>();
-
-        //mendapatkan komponen Animator
+        if (player != null)
+            playerHealth = player.GetComponent<PlayerHealth>();
         anim = GetComponent<Animator>();
-        //enemyHealth = GetComponent<EnemyHealth>();      
+        enemyHealth = GetComponent<EnemyHealth>();
+        attackDamage = Mathf.Max(1, Mathf.RoundToInt(attackDamage * SurvivalSession.DamageMultiplier));
     }
 
-
-    //Callback jika ada suatu object masuk kedalam trigger
     void OnTriggerEnter(Collider other)
     {
-        //Set player in range
-        if (other.gameObject == player)
-        {
+        if (player != null && (other.gameObject == player || other.transform.IsChildOf(player.transform)))
             playerInRange = true;
-        }
     }
 
-    //Callback jika ada object yang keluar dari trigger
     void OnTriggerExit(Collider other)
     {
-        //Set player not in range
-        if (other.gameObject == player)
-        {
+        if (player != null && (other.gameObject == player || other.transform.IsChildOf(player.transform)))
             playerInRange = false;
-        }
     }
-
 
     void Update()
     {
         timer += Time.deltaTime;
+        if (player == null || playerHealth == null)
+            return;
 
-        if (timer >= timeBetweenAttacks && playerInRange/* && enemyHealth.currentHealth > 0*/)
-        {
+        bool closeEnough = (player.transform.position - transform.position).sqrMagnitude <= attackRange * attackRange;
+        bool canAttack = enemyHealth == null || enemyHealth.currentHealth > 0;
+        if (timer >= timeBetweenAttacks && (playerInRange || closeEnough) && canAttack)
             Attack();
-        }
-
-        //mentrigger animasi PlayerDead jika darah player kurang dari sama dengan 0
-        if (playerHealth.currentHealth <= 0)
-        {
+        if (playerHealth.currentHealth <= 0 && anim != null)
             anim.SetTrigger("PlayerDead");
-        }
     }
-
 
     void Attack()
     {
-        //Reset timer
         timer = 0f;
-
-        //Taking Damage
         if (playerHealth.currentHealth > 0)
-        {
             playerHealth.TakeDamage(attackDamage);
-        }
     }
 }

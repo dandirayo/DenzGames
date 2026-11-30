@@ -18,12 +18,29 @@ Setiap folder game diimpor dengan `git subtree`, sehingga riwayat repository asa
 
 Prasyarat pengembangan: Windows 10/11 dan .NET 8 SDK atau lebih baru.
 
+Untuk menjalankan launcher dengan sekali klik, buka `Run DenzGames.cmd` di root repository.
+
 ```powershell
 dotnet build .\DenzGames.sln
 dotnet run --project .\launcher\DenzGames.Launcher\DenzGames.Launcher.csproj
 ```
 
 Launcher menemukan root repo secara otomatis melalui folder `manifest`. Build hasil ekstraksi disimpan di `%LOCALAPPDATA%\DenzGames\games` agar source repo tidak berubah.
+
+### Kontrol Survival Shooter
+
+- `WASD` untuk bergerak, mouse untuk mengarahkan karakter, dan klik kiri untuk menembak.
+- Musuh mengejar dan menyerang pemain; health bar di atas musuh menunjukkan sisa darahnya.
+- Skor bertambah saat monster dikalahkan: Zombunny/ZomBear 10 poin dan Hellephant 50 poin.
+- Main menu menyediakan pilihan kualitas grafik, fullscreen, volume, dan brightness. Tekan `Esc` untuk membuka atau menutup menu saat bermain.
+- Build menggunakan default 1280×720, kualitas Medium, target 60 FPS, dan batas 40 musuh aktif untuk menjaga stabilitas sesi panjang.
+
+### Kontrol PONG 2.0
+
+- Pilih Local 2 Player atau Player vs AI dari main menu.
+- Player 1 menggunakan `W/S`; Player 2 menggunakan panah atas/bawah.
+- Tekan `Esc` untuk pause atau resume.
+- Tema, warna dan efek bola, audio, brightness, fullscreen, quality, serta target skor dapat diatur dari menu.
 
 ## Struktur
 
@@ -45,6 +62,12 @@ DenzGames/
 ```
 
 Hasil self-contained dan file SHA256 dibuat di `artifacts/`. Game tidak disalin ke paket launcher; pada rilis berikutnya, `downloadUrl` di manifest dapat diarahkan ke aset GitHub Releases agar game diunduh on-demand.
+
+## Persiapan Unity LTS
+
+Source seluruh game disiapkan untuk migrasi bertahap ke Unity 2022.3.74f1 LTS. Tidak ada Unity Editor yang diinstal atau dijalankan pada tahap persiapan ini, dan versi project lama sengaja tetap tercatat sampai Unity melakukan konversi asset. Ikuti [panduan migrasi Unity LTS](docs/UNITY_LTS_MIGRATION.md) pada mesin non-kantor.
+
+Upgrade menu, progression, settings, gamepad, dan mode permainan dijelaskan dalam [panduan upgrade interaktif](docs/INTERACTIVE_GAMES_UPGRADE.md). Perubahan tersebut berada di source project; standalone lama belum dibangun ulang.
 
 ## Catatan distribusi
 

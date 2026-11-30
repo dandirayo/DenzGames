@@ -9,6 +9,7 @@ public class SlingShooter : MonoBehaviour
 
     private Vector2 _startPos;
     private Bird _bird;
+    private bool _inputEnabled = true;
 
     [SerializeField]
     private float _radius = 0.75f;
@@ -31,6 +32,7 @@ public class SlingShooter : MonoBehaviour
 
     void OnMouseDrag()
     {
+        if (!_inputEnabled || _bird == null) return;
         // Mengubah posisi mouse ke world position
         Vector2 p = Camera.main.ScreenToWorldPoint(Input.mousePosition);
         //Hitung supaya 'karet' ketapel berada dalam radius yang ditentukan
@@ -41,6 +43,7 @@ public class SlingShooter : MonoBehaviour
     }
     void OnMouseUp()
     {
+        if (!_inputEnabled || _bird == null) return;
         Collider.enabled = false;
         Vector2 velocity = _startPos - (Vector2)transform.position;
         float distance = Vector2.Distance(_startPos, transform.position);
@@ -59,6 +62,20 @@ public class SlingShooter : MonoBehaviour
         }
 
         DisplayTrajectory(distance);
+    }
+
+    public void SetInputEnabled(bool enabled)
+    {
+        _inputEnabled = enabled;
+        if (Collider != null) Collider.enabled = enabled && _bird != null;
+    }
+
+    public void ResetShooter()
+    {
+        _bird = null;
+        transform.position = _startPos;
+        if (Trajectory != null) Trajectory.enabled = false;
+        if (Collider != null) Collider.enabled = false;
     }
 
     void DisplayTrajectory(float distance)

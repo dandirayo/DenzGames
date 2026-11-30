@@ -49,6 +49,15 @@ public class PlayerMovement : MonoBehaviour
 
     void Turning()
     {
+        float aimHorizontal = Input.GetAxisRaw("AimHorizontal");
+        float aimVertical = Input.GetAxisRaw("AimVertical");
+        Vector3 gamepadAim = new Vector3(aimHorizontal, 0f, -aimVertical);
+        if (gamepadAim.sqrMagnitude > 0.12f)
+        {
+            playerRigidbody.MoveRotation(Quaternion.LookRotation(gamepadAim.normalized));
+            return;
+        }
+
         //Buat Ray dari posisi mouse di layar
         Ray camRay = Camera.main.ScreenPointToRay(Input.mousePosition);
 
