@@ -33,8 +33,7 @@ public class ScoreManager : MonoBehaviour
         // built are not registered in that existing player. ScoreManager is
         // already serialized in Level_01, so it is the reliable bootstrap for
         // the menu and enemy compatibility layer in both source and standalone.
-        if (FindObjectOfType<MainMenuController>() == null)
-            gameObject.AddComponent<MainMenuController>();
+        MainMenuController.CreateMenu();
         if (FindObjectOfType<EnemyRuntimeBootstrap>() == null)
             gameObject.AddComponent<EnemyRuntimeBootstrap>();
     }

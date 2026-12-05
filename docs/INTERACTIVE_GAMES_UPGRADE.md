@@ -27,4 +27,6 @@ Dokumen ini merangkum fitur source yang ditambahkan sebelum pengujian Unity 2022
 5. Uji mouse/keyboard pada semua game. Uji gamepad gameplay pada PONG, Endless Runner, dan Survival Shooter.
 6. Setelah satu game lolos, buat build Windows x64 baru ke `artifacts/unity-builds/`. Jangan menimpa standalone lama sebelum build baru diverifikasi.
 
+Untuk Survival Shooter, cek menu utama dan Pengaturan di jendela 1280×720 dan 1024×768. Judul dan semua tombol harus terlihat. Bar HP dan skor harus muncul saat bermain serta tersembunyi saat menu atau layar hasil terbuka. Cek juga Pilih Mode dan Coba Lagi setelah scene dimuat ulang.
+
 Standalone yang sudah ada belum memuat perubahan ini. Source telah diperiksa secara statis, tetapi perilaku runtime tetap harus dikonfirmasi melalui Unity Editor oleh pengguna.

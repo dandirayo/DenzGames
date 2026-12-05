@@ -23,6 +23,7 @@ public class MainMenuController : MonoBehaviour
     GameObject modePanel;
     GameObject resultPanel;
     GameObject menuBackground;
+    Canvas gameplayHud;
     Image brightnessOverlay;
     Text qualityText;
     Text fullscreenText;
@@ -40,29 +41,38 @@ public class MainMenuController : MonoBehaviour
     bool hasStarted;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    static void CreateMenu()
+    internal static void CreateMenu()
     {
         if (FindObjectOfType<MainMenuController>() != null)
             return;
 
-        GameObject menuObject = new GameObject("DenzGames Main Menu");
-        DontDestroyOnLoad(menuObject);
+        // A Screen Space - Overlay canvas must be separate from the scene HUD.
+        GameObject menuObject = new GameObject("DenzGames Main Menu", typeof(RectTransform),
+            typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
         menuObject.AddComponent<MainMenuController>();
     }
 
     void Awake()
     {
         Application.targetFrameRate = 60;
+#if UNITY_2022_3_OR_NEWER
+        font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+#else
         font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+#endif
         EnsureEventSystem();
         BuildInterface();
         ApplySavedSettings();
-        ShowMainMenu();
     }
 
     void Start()
     {
+        PlayerHealth player = FindObjectOfType<PlayerHealth>();
+        if (player != null && player.healthSlider != null)
+            gameplayHud = player.healthSlider.GetComponentInParent<Canvas>();
+
         BindSession();
+        ShowMainMenu();
         int autoStart = PlayerPrefs.GetInt(AutoStartKey, 0);
         PlayerPrefs.SetInt(AutoStartKey, 0);
         if (autoStart == 1)
@@ -73,25 +83,9 @@ public class MainMenuController : MonoBehaviour
             ShowModes();
     }
 
-    void OnEnable()
-    {
-        SceneManager.sceneLoaded += OnSceneLoaded;
-    }
-
     void OnDisable()
     {
-        SceneManager.sceneLoaded -= OnSceneLoaded;
         UnbindSession();
-    }
-
-    void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-    {
-        if (GameObject.FindGameObjectWithTag("Player") != null)
-        {
-            hasStarted = false;
-            BindSession();
-            ShowMainMenu();
-        }
     }
 
     void Update()
@@ -114,28 +108,28 @@ public class MainMenuController : MonoBehaviour
 
     void BuildInterface()
     {
-        GameObject canvasObject = new GameObject("Menu Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-        canvasObject.transform.SetParent(transform, false);
-
-        Canvas canvas = canvasObject.GetComponent<Canvas>();
+        Canvas canvas = GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 100;
 
-        CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+        CanvasScaler scaler = GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1280f, 720f);
-        scaler.matchWidthOrHeight = 0.5f;
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
-        menuBackground = CreateUiObject("Menu Background", canvasObject.transform, typeof(RawImage));
+        menuBackground = CreateUiObject("Menu Background", transform, typeof(RawImage));
         Stretch(menuBackground.GetComponent<RectTransform>());
-        menuBackground.GetComponent<RawImage>().texture = Resources.Load<Texture2D>("DenzGamesUI/SurvivalMenuBackground");
+        RawImage background = menuBackground.GetComponent<RawImage>();
+        background.texture = Resources.Load<Texture2D>("DenzGamesUI/SurvivalMenuBackground");
+        if (background.texture == null)
+            background.color = new Color(0.035f, 0.05f, 0.075f, 1f);
 
-        GameObject brightnessObject = CreateUiObject("Brightness Overlay", canvasObject.transform, typeof(Image));
+        GameObject brightnessObject = CreateUiObject("Brightness Overlay", transform, typeof(Image));
         Stretch(brightnessObject.GetComponent<RectTransform>());
         brightnessOverlay = brightnessObject.GetComponent<Image>();
         brightnessOverlay.raycastTarget = false;
 
-        mainPanel = CreatePanel("Main Panel", canvasObject.transform, new Vector2(520f, 520f));
+        mainPanel = CreatePanel("Main Panel", transform, new Vector2(520f, 520f));
         CreateText("SURVIVAL SHOOTER", mainPanel.transform, new Vector2(0f, 170f), new Vector2(440f, 70f), 38, TextAnchor.MiddleCenter);
         Button playButton = CreateButton("MULAI BERMAIN", mainPanel.transform, 105f, ResumeGame);
         mainFirst = playButton;
@@ -145,7 +139,7 @@ public class MainMenuController : MonoBehaviour
         CreateButton("KELUAR", mainPanel.transform, -105f, QuitGame);
         CreateText("WASD: bergerak  |  Mouse: arah  |  Klik kiri: menembak", mainPanel.transform, new Vector2(0f, -175f), new Vector2(460f, 55f), 16, TextAnchor.MiddleCenter);
 
-        modePanel = CreatePanel("Mode Panel", canvasObject.transform, new Vector2(620f, 650f));
+        modePanel = CreatePanel("Mode Panel", transform, new Vector2(620f, 650f));
         CreateText("PILIH MODE", modePanel.transform, new Vector2(0f, 265f), new Vector2(500f, 60f), 34, TextAnchor.MiddleCenter);
         for (int i = 0; i < SurvivalProgress.ModeCount; i++)
         {
@@ -158,7 +152,7 @@ public class MainMenuController : MonoBehaviour
         CreateButton("KEMBALI", modePanel.transform, -285f, ShowMainMenu);
         modePanel.SetActive(false);
 
-        settingsPanel = CreatePanel("Settings Panel", canvasObject.transform, new Vector2(620f, 690f));
+        settingsPanel = CreatePanel("Settings Panel", transform, new Vector2(620f, 690f));
         CreateText("PENGATURAN", settingsPanel.transform, new Vector2(0f, 300f), new Vector2(500f, 60f), 34, TextAnchor.MiddleCenter);
 
         Button qualityButton = CreateButton("", settingsPanel.transform, 205f, CycleQuality);
@@ -180,7 +174,7 @@ public class MainMenuController : MonoBehaviour
         CreateButton("KEMBALI", settingsPanel.transform, -285f, ShowMainMenu);
         settingsPanel.SetActive(false);
 
-        resultPanel = CreatePanel("Result Panel", canvasObject.transform, new Vector2(540f, 440f));
+        resultPanel = CreatePanel("Result Panel", transform, new Vector2(540f, 440f));
         CreateText("HASIL PERMAINAN", resultPanel.transform, new Vector2(0f, 155f), new Vector2(450f, 60f), 34, TextAnchor.MiddleCenter);
         resultText = CreateText("", resultPanel.transform, new Vector2(0f, 65f), new Vector2(460f, 100f), 21, TextAnchor.MiddleCenter);
         resultFirst = CreateButton("COBA LAGI", resultPanel.transform, -35f, RestartSelectedMode);
@@ -188,7 +182,7 @@ public class MainMenuController : MonoBehaviour
         CreateButton("MENU UTAMA", resultPanel.transform, -175f, ReloadToMenu);
         resultPanel.SetActive(false);
 
-        waveText = CreateText("", canvasObject.transform, new Vector2(0f, 315f), new Vector2(500f, 55f), 22, TextAnchor.MiddleCenter);
+        waveText = CreateText("", transform, new Vector2(0f, 315f), new Vector2(500f, 55f), 22, TextAnchor.MiddleCenter);
         waveText.gameObject.SetActive(false);
     }
 
@@ -331,7 +325,7 @@ public class MainMenuController : MonoBehaviour
         settingsPanel.SetActive(false);
         modePanel.SetActive(false);
         resultPanel.SetActive(false);
-        if (waveText != null) waveText.gameObject.SetActive(false);
+        SetGameplayHudVisible(false);
         if (playButtonText != null)
             playButtonText.text = hasStarted ? "LANJUTKAN" : "MULAI BERMAIN";
         menuOpen = true;
@@ -361,11 +355,19 @@ public class MainMenuController : MonoBehaviour
         settingsPanel.SetActive(false);
         modePanel.SetActive(false);
         resultPanel.SetActive(false);
-        if (waveText != null) waveText.gameObject.SetActive(true);
+        SetGameplayHudVisible(true);
         menuOpen = false;
         Time.timeScale = 1f;
         if (session != null && !SurvivalSession.IsRunning) session.StartSession();
         PlayerPrefs.Save();
+    }
+
+    void SetGameplayHudVisible(bool visible)
+    {
+        // Keep the HUD scripts active for score and session management.
+        if (gameplayHud != null)
+            gameplayHud.enabled = visible;
+        waveText.gameObject.SetActive(visible);
     }
 
     void CycleQuality()
@@ -473,7 +475,7 @@ public class MainMenuController : MonoBehaviour
         menuBackground.SetActive(true);
         menuOpen = true;
         mainPanel.SetActive(false); modePanel.SetActive(false); settingsPanel.SetActive(false); resultPanel.SetActive(true);
-        if (waveText != null) waveText.gameObject.SetActive(false);
+        SetGameplayHudVisible(false);
         resultText.text = (victory ? "MODE SELESAI" : "ANDA TUMBANG") + "\nGELOMBANG " + wave + "  |  SKOR " + score;
         Select(resultFirst);
     }
