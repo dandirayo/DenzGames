@@ -29,4 +29,4 @@ Dokumen ini merangkum fitur source yang ditambahkan sebelum pengujian Unity 2022
 
 Untuk Survival Shooter, cek menu utama dan Pengaturan di jendela 1280×720 dan 1024×768. Judul dan semua tombol harus terlihat. Bar HP dan skor harus muncul saat bermain serta tersembunyi saat menu atau layar hasil terbuka. Cek juga Pilih Mode dan Coba Lagi setelah scene dimuat ulang.
 
-Standalone yang sudah ada belum memuat perubahan ini. Source telah diperiksa secara statis, tetapi perilaku runtime tetap harus dikonfirmasi melalui Unity Editor oleh pengguna.
+Standalone Survival Shooter 2.1.1 memuat DLL hotfix untuk menu dan HUD. Build ini masih memakai aset dan Input Manager bawaan, sehingga gamepad untuk membidik dan menembak serta gambar menu baru memerlukan build Unity penuh. Perilaku runtime tetap perlu dikonfirmasi dengan menjalankan game.

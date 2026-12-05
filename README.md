@@ -36,6 +36,9 @@ Launcher menemukan root repo secara otomatis melalui folder `manifest`. Build ha
 - Skor bertambah saat monster dikalahkan: Zombunny/ZomBear 10 poin dan Hellephant 50 poin.
 - Main menu menyediakan pilihan kualitas grafik, fullscreen, volume, dan brightness. Tekan `Esc` untuk membuka atau menutup menu saat bermain.
 - Build menggunakan default 1280×720, kualitas Medium, target 60 FPS, dan batas 40 musuh aktif untuk menjaga stabilitas sesi panjang.
+- Standalone 2.1.1 memuat perbaikan posisi menu dan menyembunyikan HUD saat menu terbuka. Tutup jendela game yang masih terbuka sebelum membuka versi terbaru.
+
+Untuk menghasilkan ulang DLL hotfix Survival Shooter dari source dengan .NET SDK yang sudah tersedia, jalankan `.\scripts\build-survival-standalone-code.ps1`. Gunakan `-Apply` untuk memasangnya ke build yang dibuka launcher. Build Unity penuh tetap diperlukan untuk membawa aset dan konfigurasi Input Manager terbaru.
 
 ### Kontrol PONG 2.0
 
@@ -69,7 +72,7 @@ Hasil self-contained dan file SHA256 dibuat di `artifacts/`. Game tidak disalin 
 
 Source seluruh game disiapkan untuk migrasi bertahap ke Unity 2022.3.74f1 LTS. Tidak ada Unity Editor yang diinstal atau dijalankan pada tahap persiapan ini, dan versi project lama sengaja tetap tercatat sampai Unity melakukan konversi asset. Ikuti [panduan migrasi Unity LTS](docs/UNITY_LTS_MIGRATION.md) pada mesin non-kantor.
 
-Upgrade menu, progression, settings, gamepad, dan mode permainan dijelaskan dalam [panduan upgrade interaktif](docs/INTERACTIVE_GAMES_UPGRADE.md). Perubahan tersebut berada di source project; standalone lama belum dibangun ulang.
+Upgrade menu, progression, settings, gamepad, dan mode permainan dijelaskan dalam [panduan upgrade interaktif](docs/INTERACTIVE_GAMES_UPGRADE.md). Standalone Survival Shooter memakai hotfix DLL. Aset dan pengaturan project terbaru masih memerlukan build Unity penuh.
 
 ## Catatan distribusi
 

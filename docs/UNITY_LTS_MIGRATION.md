@@ -7,7 +7,7 @@ Source lima game sudah disiapkan untuk migrasi ke **Unity 2022.3.74f1 LTS** (rev
 - Built-in Render Pipeline; tidak ada konversi ke URP/HDRP.
 - Legacy Input Manager; tidak ada migrasi ke Input System package.
 - Target build Windows x64, Mono, non-Development.
-- Build lama dan konfigurasi launcher tidak diganti sampai build 2022.3 berhasil diuji.
+- Migrasi release menunggu build 2022.3 yang sudah diuji. Hotfix DLL Survival Shooter 2.1.1 memakai runtime dan aset standalone yang sudah ada.
 - Package yang tidak dipakai sudah dihapus dari manifest. `packages-lock.json` dibiarkan untuk diperbarui oleh Unity Package Manager saat import.
 
 ## Sebelum membuka project

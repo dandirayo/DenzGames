@@ -49,6 +49,7 @@ public class PlayerMovement : MonoBehaviour
 
     void Turning()
     {
+#if !DENZGAMES_SURVIVAL_STANDALONE
         float aimHorizontal = Input.GetAxisRaw("AimHorizontal");
         float aimVertical = Input.GetAxisRaw("AimVertical");
         Vector3 gamepadAim = new Vector3(aimHorizontal, 0f, -aimVertical);
@@ -57,6 +58,7 @@ public class PlayerMovement : MonoBehaviour
             playerRigidbody.MoveRotation(Quaternion.LookRotation(gamepadAim.normalized));
             return;
         }
+#endif
 
         //Buat Ray dari posisi mouse di layar
         Ray camRay = Camera.main.ScreenPointToRay(Input.mousePosition);

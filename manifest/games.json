@@ -55,10 +55,10 @@
   {
     "id": "survival-shooter",
     "name": "Survival Shooter",
-    "description": "Survival Shooter 2.1 dengan main menu, musuh pengejar, health bar, skor, dan spawn yang distabilkan.",
-    "version": "2.1.0",
+    "description": "Survival Shooter dengan perbaikan layout menu utama, musuh pengejar, health bar, skor, dan gelombang musuh.",
+    "version": "2.1.1",
     "category": "GAME 3D",
-    "lastUpdated": "2026-11-18",
+    "lastUpdated": "2026-12-05",
     "icon": "/DenzGames.Launcher;component/Assets/GameIcons/survival-shooter.png",
     "engine": "Unity 2018.3.3f1",
     "sourcePath": "games/Survival-Shooter",

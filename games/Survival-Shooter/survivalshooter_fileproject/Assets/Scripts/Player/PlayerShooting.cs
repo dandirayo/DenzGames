@@ -56,11 +56,21 @@ public class PlayerShooting : MonoBehaviour
     {
         timer += Time.deltaTime;
 
-        if (Time.timeScale > 0f && (Input.GetButton("Fire1") || Input.GetButton("FireGamepad")) && timer >= timeBetweenBullets)
+        if (Time.timeScale > 0f && timer >= timeBetweenBullets && IsFirePressed())
             Shoot();
 
         if (timer >= timeBetweenBullets * effectsDisplayTime)
             DisableEffects();
+    }
+
+    static bool IsFirePressed()
+    {
+#if DENZGAMES_SURVIVAL_STANDALONE
+        // The shipped player's Input Manager only contains Fire1.
+        return Input.GetButton("Fire1");
+#else
+        return Input.GetButton("Fire1") || Input.GetButton("FireGamepad");
+#endif
     }
 
     public void DisableEffects()
